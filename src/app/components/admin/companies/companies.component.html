@@ -1,0 +1,51 @@
+<h2 class="mb-3">Manage Companies</h2>
+
+<div class="card p-3 shadow-sm mb-4">
+  <h4>{{ isEdit ? 'Edit Company' : 'Add New Company' }}</h4>
+  <div class="row mt-3">
+
+    <div class="col-md-6 mb-3">
+      <label>Company Name</label>
+      <input class="form-control" [(ngModel)]="newCompany.name">
+    </div>
+
+    <div class="col-md-6 mb-3">
+      <label>Logo</label>
+      <input type="file" class="form-control" (change)="onLogoSelected($event)">
+    </div>
+
+    <div class="col-md-6 mb-3" *ngIf="logoPreview">
+      <label>Preview</label><br>
+      <img [src]="logoPreview" class="img-thumbnail" style="width: 120px;">
+    </div>
+
+    <div class="col-12 mt-2">
+      <button class="btn btn-primary" *ngIf="!isEdit" (click)="addCompany()">Add</button>
+      <button class="btn btn-success" *ngIf="isEdit" (click)="updateCompany()">Update</button>
+      <button class="btn btn-secondary ms-2" (click)="resetForm()">Clear</button>
+    </div>
+
+  </div>
+</div>
+
+<table class="table table-bordered shadow-sm">
+  <thead class="table-light">
+    <tr>
+      <th>ID</th>
+      <th>Logo</th>
+      <th>Name</th>
+      <th>Action</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr *ngFor="let c of companies">
+      <td>{{ c.id }}</td>
+      <td><img [src]="c.logoUrl" class="img-thumbnail" style="width: 70px; height: 70px;"></td>
+      <td>{{ c.name }}</td>
+      <td>
+        <button class="btn btn-sm btn-warning" (click)="editCompany(c)">Edit</button>
+        <button class="btn btn-sm btn-danger ms-1" (click)="deleteCompany(c.id!)">Delete</button>
+      </td>
+    </tr>
+  </tbody>
+</table>

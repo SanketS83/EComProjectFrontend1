@@ -1,0 +1,110 @@
+<div class="d-flex flex-column min-vh-100 bg-light">
+
+  <!-- ✅ Navbar -->
+  <nav class="navbar navbar-expand-lg navbar-light bg-white shadow-sm sticky-top">
+    <div class="container">
+
+      <a class="navbar-brand fw-bold text-primary" routerLink="/">E-Shop</a>
+
+      <!-- Toggler -->
+      <button
+        class="navbar-toggler"
+        type="button"
+        data-bs-toggle="collapse"
+        data-bs-target="#navbarNav"
+      >
+        <span class="navbar-toggler-icon"></span>
+      </button>
+
+      <!-- Navbar Links -->
+      <div class="collapse navbar-collapse justify-content-between" id="navbarNav">
+
+        <!-- 🔷 LEFT MENU -->
+        <ul class="navbar-nav fw-medium">
+
+          <li class="nav-item">
+            <a class="nav-link" routerLink="/" routerLinkActive="active text-primary"
+               [routerLinkActiveOptions]="{exact: true}">
+              Home
+            </a>
+          </li>
+
+          <li class="nav-item">
+            <a class="nav-link" routerLink="/products" routerLinkActive="active text-primary">
+              Products
+            </a>
+          </li>
+
+          <!-- 🔵 SHOW ONLY IF LOGGED IN -->
+          <li class="nav-item" *ngIf="auth.isLoggedIn()">
+            <a class="nav-link" routerLink="/cart" routerLinkActive="active text-primary">
+              <i class="bi bi-cart3 me-1"></i> Cart
+            </a>
+          </li>
+
+          <!-- 🔵 SHOW ONLY IF LOGGED IN -->
+          <li class="nav-item" *ngIf="auth.isLoggedIn()">
+            <a class="nav-link" routerLink="/feedback" routerLinkActive="active text-primary">
+              Feedback
+            </a>
+          </li>
+
+          <!-- 🟢 ALWAYS VISIBLE -->
+          <li class="nav-item">
+            <a class="nav-link" routerLink="/enquiry" routerLinkActive="active text-primary">
+              Enquiry
+            </a>
+          </li>
+
+        </ul>
+
+        <!-- 🔷 RIGHT SIDE (AUTH) -->
+        <ul class="navbar-nav fw-medium align-items-center">
+
+          <!-- 🟢 NOT LOGGED IN -->
+          <ng-container *ngIf="!auth.isLoggedIn(); else loggedInBlock">
+
+            <li class="nav-item">
+              <a class="nav-link" routerLink="/login">Login</a>
+            </li>
+
+            <li class="nav-item">
+              <a class="nav-link" routerLink="/register">Register</a>
+            </li>
+
+          </ng-container>
+
+          <!-- 🔵 LOGGED IN -->
+          <ng-template #loggedInBlock>
+
+            <li class="nav-item">
+              <span class="nav-link text-success fw-semibold">
+                👋 {{ auth.getLoggedInCustomer()?.name }}
+              </span>
+            </li>
+
+            <li class="nav-item">
+              <a class="nav-link text-danger" (click)="logout()" style="cursor:pointer;">
+                Logout
+              </a>
+            </li>
+
+          </ng-template>
+
+        </ul>
+
+      </div>
+    </div>
+  </nav>
+
+  <!-- ✅ Page Content -->
+  <main class="container flex-grow-1 my-4">
+    <router-outlet></router-outlet>
+  </main>
+
+  <!-- ✅ Footer -->
+  <footer class="bg-dark text-white text-center py-3 mt-auto">
+    <p class="mb-0">© 2025 E-Shop. All Rights Reserved.</p>
+  </footer>
+
+</div>

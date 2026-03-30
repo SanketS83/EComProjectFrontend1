@@ -1,0 +1,54 @@
+<div *ngIf="loading" class="text-center py-5">
+  <div class="spinner-border text-primary" role="status">
+    <span class="visually-hidden">Loading...</span>
+  </div>
+</div>
+
+<!-- ✅ Category Section -->
+<section *ngIf="!loading && categories.length" class="mb-4">
+  <h5 class="fw-bold mb-2">Shop by Category</h5>
+  <div class="d-flex flex-wrap gap-2">
+    <a *ngFor="let cat of categories"
+       class="btn btn-primary btn-sm"
+       routerLink="/products"
+       [queryParams]="{ category: cat.name }">
+      {{ cat.name }}
+    </a>
+  </div>
+</section>
+
+<!-- ✅ Companies Section -->
+<section *ngIf="companies.length" class="mb-4">
+  <h5 class="fw-bold mb-2">Our Brands</h5>
+  <div class="d-flex flex-wrap gap-2">
+    <a *ngFor="let comp of companies"
+       class="btn btn-success btn-sm"
+       routerLink="/products"
+       [queryParams]="{ company: comp.name }">
+      {{ comp.name }}
+    </a>
+  </div>
+</section>
+
+<!-- ✅ Featured Products -->
+<section *ngIf="products.length">
+  <h5 class="fw-bold mb-2">Featured Products</h5>
+  <div class="row g-3">
+    <div *ngFor="let p of products" class="col-6 col-sm-4 col-md-3">
+      <div class="card h-100 shadow-sm">
+        <img [src]="p.images?.[0]?.imageUrl" class="card-img-top" [alt]="p.name" style="height:120px; object-fit:cover;">
+        <div class="card-body p-2 d-flex flex-column">
+          <h6 class="card-title text-truncate mb-1">{{ p.name }}</h6>
+          <p class="card-text text-muted mb-1" style="font-size:0.7rem;">
+            Category: {{ p.category?.name || 'N/A' }}<br>
+            Brand: {{ p.company?.name || 'N/A' }}
+          </p>
+          <p class="fw-bold text-primary mb-1" style="font-size:0.8rem;">₹{{ p.price }}</p>
+          <a [routerLink]="['/products', p.id]" class="btn btn-primary btn-sm mt-auto">
+            View Details
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
