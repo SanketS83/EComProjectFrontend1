@@ -9,7 +9,7 @@ import { AuthService } from './auth.service';
 export class OrderService {
   private baseUrl = `${API_BASE_URL}/orders`;
 
-  constructor(private http: HttpClient, private authService: AuthService) {}
+  constructor(private http: HttpClient, private authService: AuthService) { }
 
   placeOrder(
     cartItems: CartItem[],
@@ -47,6 +47,24 @@ export class OrderService {
   }
 
   getAll(): Observable<any[]> {
-    return this.http.get<any[]>(this.baseUrl);
+    return this.http.get<any[]>(`${this.baseUrl}/all`);
+  }
+
+  updateStatus(orderId: number, status: string): Observable<any> {
+    return this.http.put(
+      `${this.baseUrl}/${orderId}/status?status=${status}`,
+      {}
+    );
+  }
+
+  getMyOrders(customerId: number): Observable<any[]> {
+    return this.http.get<any[]>(`${this.baseUrl}/${customerId}/customer`);
+  }
+
+  cancelOrder(id: number) {
+    return this.http.put(`${this.baseUrl}/${id}/cancel`, {});
+  }
+  getDashboard() {
+    return this.http.get<any[]>(`${this.baseUrl}/dashboard`);
   }
 }

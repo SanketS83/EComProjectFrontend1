@@ -1,0 +1,137 @@
+<h2 class="mb-3">My Orders</h2>
+
+<div *ngIf="orders.length === 0" class="alert alert-info">
+    No orders found.
+</div>
+
+<div *ngFor="let order of orders" class="card mb-4 shadow-sm p-3">
+
+    <!-- 🔹 Order Header -->
+    <div class="row mb-3">
+
+        <div class="col-md-3">
+            <strong>Order ID:</strong> {{ order.id }}
+        </div>
+
+        <div class="col-md-3">
+            <strong>Date:</strong> {{ order.orderDate | date:'medium' }}
+        </div>
+
+        <div class="col-md-3">
+            <strong>Status:</strong>
+            <span class="badge bg-info text-dark">{{ order.status }}</span>
+        </div>
+
+        <!-- ✅ NEW: Payment Status -->
+        <div class="col-md-3">
+            <strong>Payment:</strong>
+
+            <span class="badge" [ngClass]="{
+                'bg-success': order.payment,
+                'bg-warning text-dark': !order.payment
+              }">
+
+                <i class="bi me-1" [ngClass]="order.payment ? 'bi-check-circle' : 'bi-hourglass'"></i>
+
+                {{ order.payment ? 'PAID' : 'PENDING' }}
+
+            </span>
+        </div>
+
+    </div>
+
+    <!-- 🔹 Order Tracking -->
+    <div class="mt-3 mb-2">
+
+        <strong>Order Tracking:</strong>
+
+        <div class="progress mt-2" style="height: 25px;">
+            <div class="progress-bar" [ngClass]="getStatusClass(order.status)"
+                [style.width]="getStatusWidth(order.status)">
+
+                {{ getStatusLabel(order.status) }}
+
+            </div>
+        </div>
+
+    </div>
+
+    <!-- 🔹 Items -->
+    <div class="table-responsive">
+        <table class="table table-bordered">
+            <thead class="table-light">
+                <tr>
+                    <th>Image</th>
+                    <th>Product</th>
+                    <th>Brand</th>
+                    <th>Qty</th>
+                    <th>Price</th>
+                    <th>Total</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                <tr *ngFor="let item of order.items">
+                    <td>
+                        <img [src]="getProductImage(item.productId)" style="width:70px;height:70px;object-fit:cover;">
+                    </td>
+                    <td>{{ item.productName }}</td>
+                    <td>{{ item.brand }}</td>
+                    <td>{{ item.quantity }}</td>
+                    <td>₹{{ item.price }}</td>
+                    <td>₹{{ item.total }}</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <!-- 🔹 Total -->
+    <div class="mt-2">
+
+        <div>
+            <strong>Subtotal:</strong> ₹{{ order.totalAmount }}
+        </div>
+
+        <div>
+            <strong>GST ({{ order.payment?.gstPercent || 0 }}%):</strong>
+            ₹{{ (order.totalAmount * (order.payment?.gstPercent || 0)) / 100 }}
+        </div>
+
+        <div>
+            <strong>Discount ({{ order.payment?.discountPercent || 0 }}%):</strong>
+            -₹{{ (order.totalAmount * (order.payment?.discountPercent || 0)) / 100 }}
+        </div>
+
+        <hr>
+
+        <div class="fw-bold text-success">
+            <strong>Final Amount:</strong>
+            ₹{{ order.payment?.netAmount || order.totalAmount }}
+        </div>
+
+    </div>
+
+    <!-- 🔹 Shipping -->
+    <div class="mt-2">
+        <strong>Delivery Address:</strong><br>
+        {{ order.shipping?.name }},
+        {{ order.shipping?.address }},
+        {{ order.shipping?.city }} - {{ order.shipping?.pinCode }}<br>
+        Contact: {{ order.shipping?.contact }}
+    </div>
+
+    <div class="mt-3">
+
+        <button class="btn btn-danger" [disabled]="order.status !== 'IN_PROCESS'" (click)="cancelOrder(order.id)">
+
+            Cancel Order
+
+        </button>
+
+        <span *ngIf="order.status !== 'IN_PROCESS'" class="text-muted ms-2">
+            (Cannot cancel after dispatch)
+        </span>
+
+    </div>
+
+</div>

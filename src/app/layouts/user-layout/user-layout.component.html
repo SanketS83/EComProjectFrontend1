@@ -7,12 +7,7 @@
       <a class="navbar-brand fw-bold text-primary" routerLink="/">E-Shop</a>
 
       <!-- Toggler -->
-      <button
-        class="navbar-toggler"
-        type="button"
-        data-bs-toggle="collapse"
-        data-bs-target="#navbarNav"
-      >
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
         <span class="navbar-toggler-icon"></span>
       </button>
 
@@ -24,7 +19,7 @@
 
           <li class="nav-item">
             <a class="nav-link" routerLink="/" routerLinkActive="active text-primary"
-               [routerLinkActiveOptions]="{exact: true}">
+              [routerLinkActiveOptions]="{exact: true}">
               Home
             </a>
           </li>
@@ -46,6 +41,12 @@
           <li class="nav-item" *ngIf="auth.isLoggedIn()">
             <a class="nav-link" routerLink="/feedback" routerLinkActive="active text-primary">
               Feedback
+            </a>
+          </li>
+
+          <li class="nav-item" *ngIf="auth.isLoggedIn()">
+            <a class="nav-link" routerLink="/my-orders" routerLinkActive="active text-primary">
+              My Orders
             </a>
           </li>
 

@@ -13,9 +13,15 @@ export const routes: Routes = [
       { path: '', loadComponent: () => import('./components/user/home/home.component').then(m => m.HomeComponent) },
       { path: 'products', loadComponent: () => import('./components/user/product-list/product-list.component').then(m => m.ProductListComponent) },
       { path: 'products/:id', loadComponent: () => import('./components/user/product-detail/product-detail.component').then(m => m.ProductDetailComponent) },
-      { path: 'cart', canActivate: [CustomerAuthGuard],loadComponent: () => import('./components/user/cart/cart.component').then(m => m.CartComponent) },
-      { path: 'payment', canActivate: [CustomerAuthGuard],loadComponent: () => import('./components/user/payment/payment.component').then(m => m.PaymentComponent) },
-      { path: 'feedback',canActivate: [CustomerAuthGuard], loadComponent: () => import('./components/user/feedback/feedback.component').then(m => m.FeedbackComponent) },
+      { path: 'cart', canActivate: [CustomerAuthGuard], loadComponent: () => import('./components/user/cart/cart.component').then(m => m.CartComponent) },
+      { path: 'payment', canActivate: [CustomerAuthGuard], loadComponent: () => import('./components/user/payment/payment.component').then(m => m.PaymentComponent) },
+      { path: 'feedback', canActivate: [CustomerAuthGuard], loadComponent: () => import('./components/user/feedback/feedback.component').then(m => m.FeedbackComponent) },
+      {
+        path: 'my-orders',
+        canActivate: [CustomerAuthGuard],
+        loadComponent: () => import('./components/user/my-order/my-order.component')
+          .then(m => m.MyOrderComponent)
+      },
       { path: 'enquiry', loadComponent: () => import('./components/user/enquiry/enquiry.component').then(m => m.EnquiryComponent) },
       { path: 'login', loadComponent: () => import('./components/user/login/login.component').then(m => m.LoginComponent) },
       { path: 'register', loadComponent: () => import('./components/user/register/register.component').then(m => m.RegisterComponent) },
