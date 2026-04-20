@@ -47,7 +47,7 @@ export class OrderService {
   }
 
   getAll(): Observable<any[]> {
-    return this.http.get<any[]>(`${this.baseUrl}/all`);
+    return this.http.get<any[]>(`${this.baseUrl}`);
   }
 
   updateStatus(orderId: number, status: string): Observable<any> {
@@ -60,6 +60,10 @@ export class OrderService {
   getMyOrders(customerId: number): Observable<any[]> {
     return this.http.get<any[]>(`${this.baseUrl}/${customerId}/customer`);
   }
+
+  retryPayment(orderId: number) {
+  return this.http.post(`${this.baseUrl}/${orderId}/retry-payment`, {});
+}
 
   cancelOrder(id: number) {
     return this.http.put(`${this.baseUrl}/${id}/cancel`, {});

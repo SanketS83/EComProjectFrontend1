@@ -3,6 +3,7 @@ import { Customer, CustomerService } from './customer.service';
 
 @Injectable({ providedIn: 'root' })
 export class AuthService {
+  
   private storageKey = 'loggedInCustomer';
 
   constructor(private customerService: CustomerService) {}

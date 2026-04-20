@@ -10,7 +10,18 @@ import { CommonModule } from '@angular/common';
   styleUrls: ['./admin-layout.component.scss']
 })
 export class AdminLayoutComponent {
-  constructor(private router: Router) {}
+
+  isReportsOpen = false;
+  isCollapsed = false;
+
+  constructor(private router: Router) { }
+
+  toggleReports() {
+    this.isReportsOpen = !this.isReportsOpen;
+  }
+  toggleSidebar() {
+    this.isCollapsed = !this.isCollapsed;
+  }
 
   logout() {
     localStorage.removeItem('admin');

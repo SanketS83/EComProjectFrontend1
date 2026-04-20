@@ -1,4 +1,4 @@
-import { CommonModule } from '@angular/common';
+import { CommonModule, CurrencyPipe } from '@angular/common';
 import { Component, OnInit } from '@angular/core';
 import { OrderService } from '../../../services/order.service';
 import { AuthService } from '../../../services/auth.service';
@@ -7,7 +7,7 @@ import { ProductService } from '../../../services/product.service';
 @Component({
   selector: 'app-my-order',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule,CurrencyPipe],
   templateUrl: './my-order.component.html',
   styleUrl: './my-order.component.css'
 })
@@ -22,11 +22,11 @@ export class MyOrderComponent implements OnInit {
   ) { }
 
   ngOnInit(): void {
-    this.loadProducts();   // ✅ first load images
+    this.loadProducts();   //  first load images
     this.loadOrders();
   }
 
-  // ✅ Load all products and map images
+  //  Load all products and map images
   loadProducts() {
     this.productService.getAll().subscribe({
       next: (products) => {
@@ -45,13 +45,24 @@ export class MyOrderComponent implements OnInit {
 
     if (customer?.id) {
       this.orderService.getMyOrders(customer.id).subscribe({
-        next: (res) => this.orders = res,
+        next: (res) => {this.orders = res;
+          console.log(res);
+        },
         error: (err) => console.error(err)
       });
     }
   }
 
-  // ✅ Use mapped image instead of API URL
+  payNow(orderId: number) {
+  this.orderService.retryPayment(orderId).subscribe({
+    next: (res: any) => {
+      window.location.href = res.url; // redirect to Stripe
+    },
+    error: () => alert('Payment initiation failed')
+  });
+}
+
+  //  Use mapped image instead of API URL
   getProductImage(productId: number): string {
     return this.productImageMap[productId] || 'assets/placeholder.png';
   }

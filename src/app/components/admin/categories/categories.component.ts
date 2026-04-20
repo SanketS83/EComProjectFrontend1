@@ -75,7 +75,7 @@ export class CategoriesComponent implements OnInit {
       }
     });
   }
-
+   
   deleteCategory(id: number) {
     if (!confirm('Are you sure want to delete this category?')) return;
     this.categoryService.delete(id).subscribe({

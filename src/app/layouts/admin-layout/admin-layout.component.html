@@ -1,15 +1,33 @@
-<!-- src/app/layouts/admin-layout/admin-layout.component.html -->
 <div class="admin-layout">
   <aside class="sidebar">
-    <div class="logo">🛒 ECOM ADMIN</div>
+    <div class="logo"> ECOM ADMIN</div>
     <nav>
       <a routerLink="/admin/dashboard" routerLinkActive="active">Dashboard</a>
       <a routerLink="/admin/products" routerLinkActive="active">Products</a>
       <a routerLink="/admin/categories" routerLinkActive="active">Categories</a>
       <a routerLink="/admin/companies" routerLinkActive="active">Companies</a>
       <a routerLink="/admin/orders" routerLinkActive="active">Orders</a>
-      <a routerLink="/admin/feedback" routerLinkActive="active">Feedback</a>
-      <a routerLink="/admin/enquiries" routerLinkActive="active">Enquiries</a>
+      <!-- <a routerLink="/admin/feedback" routerLinkActive="active">Feedback</a>
+      <a routerLink="/admin/enquiries" routerLinkActive="active">Enquiries</a> -->
+  <!-- Reports Menu -->
+<div class="menu-group" (click)="toggleReports()">
+
+  <div class="menu-title">
+    📊 Reports
+    <span class="arrow">▶</span>
+  </div>
+
+  <div class="submenu" *ngIf="isReportsOpen">
+    <a routerLink="/admin/reports/categories" >Category</a>
+    <a routerLink="/admin/reports/companies" >Company</a>
+    <a routerLink="/admin/reports/products" >Product</a>
+    <a routerLink="/admin/reports/orders" >Order</a>
+    <a routerLink="/admin/reports/customers" >Customer</a>
+    <a routerLink="/admin/reports/feedback" >Feedback</a>
+    <a routerLink="/admin/reports/enquiries" >Enquiry</a>
+  </div>
+
+</div>
     </nav>
     <button class="logout" (click)="logout()">Logout</button>
   </aside>

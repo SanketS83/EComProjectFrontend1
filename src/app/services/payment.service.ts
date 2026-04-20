@@ -18,10 +18,14 @@ export interface Payment {
 export class PaymentService {
   private baseUrl = `${API_BASE_URL}/payments`;
 
-  constructor(private http: HttpClient) {}
+  constructor(private http: HttpClient) { }
 
   makePayment(payment: Payment): Observable<Payment> {
     return this.http.post<Payment>(this.baseUrl, payment);
+  }
+
+  confirmPayment(sessionId: string): Observable<any> {
+    return this.http.get(`${this.baseUrl}/confirm?sessionId=${sessionId}`);
   }
 
   getAll(): Observable<Payment[]> {
