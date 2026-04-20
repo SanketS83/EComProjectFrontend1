@@ -102,41 +102,42 @@ export class CartComponent implements OnInit {
     return img || 'assets/placeholder.png';
   }
 
-  /** 🧾 Create order before proceeding to payment */
-  placeOrder(): void {
-    const customer = this.authService.getLoggedInCustomer();
-    if (!customer?.id) {
-      alert('Please login first!');
-      this.router.navigate(['/login']);
-      return;
-    }
+  /** Create order before proceeding to payment */
+placeOrder(): void {
+  const customer = this.authService.getLoggedInCustomer();
 
-    // Validate form
-    if (!this.shipping.name || !this.shipping.address || !this.shipping.city || !this.shipping.pinCode || !this.shipping.contact) {
-      alert('Please fill all shipping details!');
-      return;
-    }
-
-    const payload = {
-      customerId: customer.id,
-      shipping: this.shipping,
-      items: this.cartItems.map(it => ({
-        productId: it.product.id,
-        quantity: it.quantity
-      })),
-      discountPercent: 5,
-      gstPercent: 18
-    };
-
-    this.http.post(this.orderApiUrl, payload).subscribe({
-      next: (order: any) => {
-        localStorage.setItem('lastOrder', JSON.stringify(order)); // store for payment
-        this.router.navigate(['/payment']);
-      },
-      error: err => {
-        console.error('Order creation failed:', err);
-        alert('Failed to place order.');
-      }
-    });
+  if (!customer?.id) {
+    alert('Please login first!');
+    this.router.navigate(['/login']);
+    return;
   }
+
+  // Validate shipping
+  if (!this.shipping.name || !this.shipping.address || !this.shipping.city || !this.shipping.pinCode || !this.shipping.contact) {
+    alert('Please fill all shipping details!');
+    return;
+  }
+
+  const payload = {
+    customerId: customer.id,
+    shipping: this.shipping,
+    items: this.cartItems.map(it => ({
+      productId: it.product.id,
+      quantity: it.quantity
+    })),
+    discountPercent: 5,
+    gstPercent: 18
+  };
+
+  this.http.post(this.orderApiUrl, payload).subscribe({
+    next: (res: any) => {
+      //  REDIRECT TO STRIPE
+      window.location.href = res.url;
+    },
+    error: err => {
+      console.error('Order creation failed:', err);
+      alert('Failed to place order.');
+    }
+  });
+}
 }

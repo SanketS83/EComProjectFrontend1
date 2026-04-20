@@ -19,22 +19,35 @@
 
         <div class="col-md-3">
             <strong>Status:</strong>
-            <span class="badge bg-info text-dark">{{ order.status }}</span>
+            <span class="badge" [ngClass]="{
+        'bg-warning': order.status === 'IN_PROCESS',
+        'bg-primary': order.status === 'CONFIRMED',
+        'bg-info': order.status === 'DISPATCH',
+        'bg-success': order.status === 'DELIVERED',
+        'bg-danger': order.status === 'REJECT' || order.status === 'CANCELLED'
+      }">
+                {{ order.status }}
+            </span>
         </div>
 
-        <!-- ✅ NEW: Payment Status -->
+
+        <!--  Payment Status (FIXED) -->
         <div class="col-md-3">
             <strong>Payment:</strong>
 
             <span class="badge" [ngClass]="{
-                'bg-success': order.payment,
-                'bg-warning text-dark': !order.payment
-              }">
+            'bg-success': order.payment?.status === 'SUCCESS',
+            'bg-warning text-dark': order.payment?.status === 'PENDING',
+            'bg-danger': order.payment?.status === 'FAILED'
+          }">
 
-                <i class="bi me-1" [ngClass]="order.payment ? 'bi-check-circle' : 'bi-hourglass'"></i>
+                <i class="bi me-1" [ngClass]="{
+             'bi-check-circle': order.payment?.status === 'SUCCESS',
+             'bi-hourglass': order.payment?.status === 'PENDING',
+             'bi-x-circle': order.payment?.status === 'FAILED'
+           }"></i>
 
-                {{ order.payment ? 'PAID' : 'PENDING' }}
-
+                {{ order.payment?.status || 'NO PAYMENT' }}
             </span>
         </div>
 
@@ -86,30 +99,79 @@
     </div>
 
     <!-- 🔹 Total -->
-    <div class="mt-2">
+    <!-- <div class="mt-2">
 
         <div>
-            <strong>Subtotal:</strong> ₹{{ order.totalAmount }}
+            <strong>Subtotal:</strong> {{ order.totalAmount | currency:'INR'}}
         </div>
 
         <div>
-            <strong>GST ({{ order.payment?.gstPercent || 0 }}%):</strong>
-            ₹{{ (order.totalAmount * (order.payment?.gstPercent || 0)) / 100 }}
+            <strong>GST:</strong>
+            {{ order.payment?.gstAmount || 0 | currency:'INR' }}
         </div>
 
         <div>
-            <strong>Discount ({{ order.payment?.discountPercent || 0 }}%):</strong>
-            -₹{{ (order.totalAmount * (order.payment?.discountPercent || 0)) / 100 }}
+            <strong>Discount:</strong>
+            -{{ order.payment?.discountAmount || 0 | currency:'INR' }}
         </div>
 
         <hr>
 
         <div class="fw-bold text-success">
-            <strong>Final Amount:</strong>
-            ₹{{ order.payment?.netAmount || order.totalAmount }}
+            Final Amount:
+            {{ order.payment?.netAmount ?? order.totalAmount | currency:'INR'}}
         </div>
 
+    </div> -->
+
+    <!-- 🔹 Total -->
+<div class="mt-2">
+
+    <!-- Subtotal -->
+    <div>
+        <strong>Subtotal:</strong>
+        {{ order.totalAmount | currency:'INR' }}
     </div>
+
+    <!-- GST -->
+    <div>
+        <strong>
+            GST (
+            {{
+              order.payment?.gstAmount && order.totalAmount
+                ? ((order.payment.gstAmount / order.totalAmount) * 100 | number:'1.0-0')
+                : 0
+            }}%
+            ):
+        </strong>
+
+        {{ order.payment?.gstAmount || 0 | currency:'INR' }}
+    </div>
+
+    <!-- Discount -->
+    <div>
+        <strong>
+            Discount (
+            {{
+              order.payment?.discountAmount && order.totalAmount
+                ? ((order.payment.discountAmount / order.totalAmount) * 100 | number:'1.0-0')
+                : 0
+            }}%
+            ):
+        </strong>
+
+        -{{ order.payment?.discountAmount || 0 | currency:'INR' }}
+    </div>
+
+    <hr>
+
+    <!-- Final -->
+    <div class="fw-bold text-success">
+        Final Amount:
+        {{ (order.payment?.netAmount || order.totalAmount) | currency:'INR' }}
+    </div>
+
+</div>
 
     <!-- 🔹 Shipping -->
     <div class="mt-2">
@@ -122,10 +184,14 @@
 
     <div class="mt-3">
 
-        <button class="btn btn-danger" [disabled]="order.status !== 'IN_PROCESS'" (click)="cancelOrder(order.id)">
+        <button class="btn btn-danger" [disabled]="order.status !== 'IN_PROCESS' && order.status !='CONFIRMED'"
+            (click)="cancelOrder(order.id)">
 
             Cancel Order
 
+        </button>
+        <button class="btn btn-success ms-2" *ngIf="order.payment?.status !== 'SUCCESS'" (click)="payNow(order.id)">
+            💳 Pay Now
         </button>
 
         <span *ngIf="order.status !== 'IN_PROCESS'" class="text-muted ms-2">

@@ -13,7 +13,7 @@ export interface Enquiry {
 
 @Injectable({ providedIn: 'root' })
 export class EnquiryService {
-  private baseUrl = `${API_BASE_URL}/enquiry`;
+  private baseUrl = `${API_BASE_URL}/enquiries`;
 
   constructor(private http: HttpClient) {}
 

@@ -22,6 +22,18 @@ export const routes: Routes = [
         loadComponent: () => import('./components/user/my-order/my-order.component')
           .then(m => m.MyOrderComponent)
       },
+      {
+        path: 'payment-success',
+        canActivate: [CustomerAuthGuard],
+        loadComponent: () => import('./components/user/payment-success/payment-success.component')
+          .then(m => m.PaymentSuccessComponent)
+      },
+      {
+        path: 'payment-failed',
+        canActivate: [CustomerAuthGuard],
+        loadComponent: () => import('./components/user/payment-failed/payment-failed.component')
+          .then(m => m.PaymentFailedComponent)
+      },
       { path: 'enquiry', loadComponent: () => import('./components/user/enquiry/enquiry.component').then(m => m.EnquiryComponent) },
       { path: 'login', loadComponent: () => import('./components/user/login/login.component').then(m => m.LoginComponent) },
       { path: 'register', loadComponent: () => import('./components/user/register/register.component').then(m => m.RegisterComponent) },
@@ -43,6 +55,7 @@ export const routes: Routes = [
       { path: 'orders', loadComponent: () => import('./components/admin/orders/orders.component').then(m => m.OrdersComponent) },
       { path: 'feedback', loadComponent: () => import('./components/admin/feedback/feedback.component').then(m => m.FeedbackComponent) },
       { path: 'enquiries', loadComponent: () => import('./components/admin/enquiries/enquiries.component').then(m => m.EnquiriesComponent) },
+      { path: 'reports/:type', loadComponent:()=>import('./components/admin/reports/reports.component').then(m=>m.ReportsComponent)} 
     ],
   },
   { path: '**', redirectTo: '' },
