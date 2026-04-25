@@ -31,4 +31,8 @@ export class PaymentService {
   getAll(): Observable<Payment[]> {
     return this.http.get<Payment[]>(this.baseUrl);
   }
+
+  createStripeSession(orderId: number) {
+  return this.http.post<any>(`${this.baseUrl}/create-session/${orderId}`, {});
+}
 }

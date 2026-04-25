@@ -5,6 +5,7 @@ import { FormsModule } from '@angular/forms';
 import { Router, RouterModule } from '@angular/router';
 import { AuthService } from '../../../services/auth.service';
 import { HttpClient } from '@angular/common/http';
+import { OrderService } from '../../../services/order.service';
 
 @Component({
   selector: 'app-cart',
@@ -18,7 +19,6 @@ export class CartComponent implements OnInit {
   total: number = 0;
   loading = true;
   errorMessage = '';
-  private orderApiUrl = 'http://localhost:8080/api/orders';
 
   // 🏠 Shipping info form
   shipping = {
@@ -30,11 +30,11 @@ export class CartComponent implements OnInit {
   };
 
   constructor(
-    private cartService: CartService,
-    private authService: AuthService,
-    private http: HttpClient,
-    private router: Router
-  ) {}
+  private cartService: CartService,
+  private authService: AuthService,
+  private orderService: OrderService,
+  private router: Router
+) {}
 
   ngOnInit(): void {
     if (!this.authService.isLoggedIn()) {
@@ -102,8 +102,7 @@ export class CartComponent implements OnInit {
     return img || 'assets/placeholder.png';
   }
 
-  /** Create order before proceeding to payment */
-placeOrder(): void {
+ placeOrder(): void {
   const customer = this.authService.getLoggedInCustomer();
 
   if (!customer?.id) {
@@ -118,21 +117,25 @@ placeOrder(): void {
     return;
   }
 
-  const payload = {
-    customerId: customer.id,
-    shipping: this.shipping,
-    items: this.cartItems.map(it => ({
-      productId: it.product.id,
-      quantity: it.quantity
-    })),
-    discountPercent: 5,
-    gstPercent: 18
-  };
-
-  this.http.post(this.orderApiUrl, payload).subscribe({
+  this.orderService.placeOrder(
+    this.cartItems,
+    this.shipping,
+    5,   // discountPercent
+    18   // gstPercent
+  ).subscribe({
     next: (res: any) => {
-      //  REDIRECT TO STRIPE
-      window.location.href = res.url;
+      localStorage.setItem('lastOrder', JSON.stringify(res.order));
+
+      //  clear cart after order
+      this.cartService.clearCart().subscribe({
+        next: () => {
+          this.cartItems = [];
+          this.loadCart();
+          this.total = 0;
+        }
+      });
+
+      this.router.navigate(['/payment']);
     },
     error: err => {
       console.error('Order creation failed:', err);

@@ -78,41 +78,39 @@ city: string = '';
 
   const value = row[col];
 
-  // ✅ Handle null/undefined
+  //  Handle null/undefined
   if (value === null || value === undefined) return '';
 
       if (col.toLowerCase().includes('date')) {
   return new Date(value).toLocaleDateString();
 }
 
-  // ✅ Handle nested object
+  //  Handle nested object
   if (typeof value === 'object') {
 
     
 
-    // 🟢 Case 2: Payment
+    //  Case 2: Payment
     if (value.paymentMethod) {
   return `${value.paymentMethod} (Rs.${value.netAmount})`;
 }
 
 
-    // 🟢 Case 3: Shipping
+    //  Case 3: Shipping
     //if (value.address) return value.address;
 
-   // 🟢 Case 4: Shipping
+   //  Case 4: Shipping
       if (value.city && value.pinCode) {
       return `${value.name}, ${value.city} - ${value.pinCode}`;
     }
 
-    // 🟢 Case 1: Customer / Category / Company
+    //  Case 1: Customer / Category / Company
     if (value.name) return value.name;
 
-    // 🟢 Case 5: Array (images/specs/items)
+    //  Case 5: Array (images/specs/items)
     if (Array.isArray(value)) {
       return value.length + ' items';
     }
-
-
 
     return JSON.stringify(value); // fallback
   }
@@ -120,7 +118,7 @@ city: string = '';
   return value;
 }
 
-  // 🔹 Generate PDF (Frontend)
+  //  Generate PDF (Frontend)
   downloadPdf() {
 
   const doc = new jsPDF();
@@ -137,7 +135,7 @@ city: string = '';
   doc.save(this.type + '_report.pdf');
 }
 
-  // 🔹 Generate Excel (Frontend)
+  //  Generate Excel (Frontend)
   downloadExcel() {
 
   const formattedData = this.data.map(row => {

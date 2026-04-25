@@ -55,7 +55,7 @@ export const routes: Routes = [
       { path: 'orders', loadComponent: () => import('./components/admin/orders/orders.component').then(m => m.OrdersComponent) },
       { path: 'feedback', loadComponent: () => import('./components/admin/feedback/feedback.component').then(m => m.FeedbackComponent) },
       { path: 'enquiries', loadComponent: () => import('./components/admin/enquiries/enquiries.component').then(m => m.EnquiriesComponent) },
-      { path: 'reports/:type', loadComponent:()=>import('./components/admin/reports/reports.component').then(m=>m.ReportsComponent)} 
+      { path: 'reports/:type', loadComponent: () => import('./components/admin/reports/reports.component').then(m => m.ReportsComponent) }
     ],
   },
   { path: '**', redirectTo: '' },

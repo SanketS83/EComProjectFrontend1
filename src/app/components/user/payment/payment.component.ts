@@ -57,35 +57,45 @@ export class PaymentComponent implements OnInit {
     return 'TXN-' + Math.random().toString(36).substring(2, 10).toUpperCase();
   }
 
-  makePayment() {
-    if (this.paymentForm.invalid) return;
-    this.submitting = true;
+ makePayment() {
+  if (this.paymentForm.invalid) return;
 
-    const txnRef = this.generateTransactionRef();
+  const method = this.paymentForm.value.paymentMethod;
 
+  //  CARD FLOW
+  if (method === 'Card') {
+    this.paymentService.createStripeSession(this.orderId).subscribe({
+      next: (res: any) => {
+        window.location.href = res.url; // redirect to Stripe
+      },
+      error: () => alert('Failed to initiate payment')
+    });
+  }
+
+  //  COD FLOW
+  else if (method === 'COD') {
     const paymentData: Payment = {
       orderId: this.orderId,
       paymentDate: new Date().toISOString().split('T')[0],
-      paymentMethod: this.paymentForm.value.paymentMethod,
+      paymentMethod: 'COD',
       gstPercent: this.gstPercent,
       discountPercent: this.discountPercent,
       totalAmount: this.totalAmount,
       netAmount: this.netAmount,
-      transactionRef: txnRef
+      transactionRef: 'COD-' + Date.now()
     };
 
     this.paymentService.makePayment(paymentData).subscribe({
       next: () => {
-        this.submitting = false;
-        this.successMessage = `✅ Payment successful! Transaction Ref: ${txnRef}`;
-        localStorage.removeItem('cart');
+        this.successMessage = ' Order placed with Cash on Delivery';
         localStorage.removeItem('lastOrder');
       },
       error: (err) => {
-        this.submitting = false;
-        console.error('Payment failed:', err);
-        alert('Payment failed. Please try again.');
+        alert('COD failed');
+        localStorage.removeItem('lastOrder');
+        console.error(err);
       }
     });
   }
+}
 }

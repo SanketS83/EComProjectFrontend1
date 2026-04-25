@@ -125,53 +125,41 @@
     </div> -->
 
     <!-- 🔹 Total -->
-<div class="mt-2">
+    <div class="mt-2">
 
-    <!-- Subtotal -->
-    <div>
-        <strong>Subtotal:</strong>
-        {{ order.totalAmount | currency:'INR' }}
+        <!-- Subtotal -->
+        <div>
+            <strong>Subtotal:</strong>
+            {{ order.totalAmount | currency:'INR' }}
+        </div>
+
+        <!-- GST -->
+        <div>
+            <strong>
+                GST ({{ order.payment?.gstPercent || 0 }}%):
+            </strong>
+
+            {{ order.payment?.gstAmount || 0 | currency:'INR' }}
+        </div>
+
+        <!-- Discount -->
+        <div>
+            <strong>
+                Discount ({{ order.payment?.discountPercent || 0 }}%):
+            </strong>
+
+            -{{ order.payment?.discountAmount || 0 | currency:'INR' }}
+        </div>
+
+        <hr>
+
+        <!-- Final -->
+        <div class="fw-bold text-success">
+            Final Amount:
+            {{ (order.payment?.netAmount || order.totalAmount) | currency:'INR' }}
+        </div>
+
     </div>
-
-    <!-- GST -->
-    <div>
-        <strong>
-            GST (
-            {{
-              order.payment?.gstAmount && order.totalAmount
-                ? ((order.payment.gstAmount / order.totalAmount) * 100 | number:'1.0-0')
-                : 0
-            }}%
-            ):
-        </strong>
-
-        {{ order.payment?.gstAmount || 0 | currency:'INR' }}
-    </div>
-
-    <!-- Discount -->
-    <div>
-        <strong>
-            Discount (
-            {{
-              order.payment?.discountAmount && order.totalAmount
-                ? ((order.payment.discountAmount / order.totalAmount) * 100 | number:'1.0-0')
-                : 0
-            }}%
-            ):
-        </strong>
-
-        -{{ order.payment?.discountAmount || 0 | currency:'INR' }}
-    </div>
-
-    <hr>
-
-    <!-- Final -->
-    <div class="fw-bold text-success">
-        Final Amount:
-        {{ (order.payment?.netAmount || order.totalAmount) | currency:'INR' }}
-    </div>
-
-</div>
 
     <!-- 🔹 Shipping -->
     <div class="mt-2">
