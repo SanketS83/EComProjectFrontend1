@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { Observable, of } from 'rxjs';
+import { BehaviorSubject, Observable, of, Subject } from 'rxjs';
 import { map } from 'rxjs/operators';
 import { API_BASE_URL } from './api.config';
 import { AuthService } from './auth.service';
@@ -16,6 +16,14 @@ export interface CartItem {
 @Injectable({ providedIn: 'root' })
 export class CartService {
   private baseUrl = `${API_BASE_URL}/cart`;
+
+
+private cartBounce = new Subject<void>();
+cartBounce$ = this.cartBounce.asObservable();
+
+triggerBounce() {
+  this.cartBounce.next();
+}
 
   constructor(private http: HttpClient, private authService: AuthService) {}
 

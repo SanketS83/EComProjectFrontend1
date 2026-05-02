@@ -8,7 +8,7 @@ import { CartService } from '../../../services/cart.service';
 @Component({
   selector: 'app-payment',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule,RouterLink],
+  imports: [CommonModule, ReactiveFormsModule, RouterLink],
   templateUrl: './payment.component.html',
   styleUrls: ['./payment.component.scss']
 })
@@ -27,7 +27,7 @@ export class PaymentComponent implements OnInit {
     private paymentService: PaymentService,
     private cartService: CartService,
     private router: Router
-  ) {}
+  ) { }
 
   ngOnInit() {
     // Get last order from localStorage
@@ -57,45 +57,52 @@ export class PaymentComponent implements OnInit {
     return 'TXN-' + Math.random().toString(36).substring(2, 10).toUpperCase();
   }
 
- makePayment() {
-  if (this.paymentForm.invalid) return;
+  makePayment() {
+    if (this.paymentForm.invalid) return;
 
-  const method = this.paymentForm.value.paymentMethod;
+    const method = this.paymentForm.value.paymentMethod;
 
-  //  CARD FLOW
-  if (method === 'Card') {
-    this.paymentService.createStripeSession(this.orderId).subscribe({
-      next: (res: any) => {
-        window.location.href = res.url; // redirect to Stripe
-      },
-      error: () => alert('Failed to initiate payment')
-    });
+    //  CARD FLOW
+    if (method === 'Card') {
+      this.paymentService.createStripeSession(this.orderId).subscribe({
+        next: (res: any) => {
+          window.location.href = res.url; // redirect to Stripe
+        },
+        error: () => alert('Failed to initiate payment')
+      });
+    }
+
+    //  COD FLOW
+    else if (method === 'COD') {
+      const paymentData: Payment = {
+        orderId: this.orderId,
+        paymentDate: new Date().toISOString().split('T')[0],
+        paymentMethod: 'COD',
+        gstPercent: this.gstPercent,
+        discountPercent: this.discountPercent,
+        totalAmount: this.totalAmount,
+        netAmount: this.netAmount,
+        transactionRef: 'COD-' + Date.now()
+      };
+
+      this.paymentService.makePayment(paymentData).subscribe({
+        next: (res) => {
+          console.log(res);
+
+          localStorage.removeItem('lastOrder');
+
+          //  store full order from response
+          localStorage.setItem('paymentData', JSON.stringify(res));
+
+          //  redirect to success page
+          this.router.navigate(['/payment-success']);
+        },
+        error: (err) => {
+          alert('COD failed');
+          localStorage.removeItem('lastOrder');
+          console.error(err);
+        }
+      });
+    }
   }
-
-  //  COD FLOW
-  else if (method === 'COD') {
-    const paymentData: Payment = {
-      orderId: this.orderId,
-      paymentDate: new Date().toISOString().split('T')[0],
-      paymentMethod: 'COD',
-      gstPercent: this.gstPercent,
-      discountPercent: this.discountPercent,
-      totalAmount: this.totalAmount,
-      netAmount: this.netAmount,
-      transactionRef: 'COD-' + Date.now()
-    };
-
-    this.paymentService.makePayment(paymentData).subscribe({
-      next: () => {
-        this.successMessage = ' Order placed with Cash on Delivery';
-        localStorage.removeItem('lastOrder');
-      },
-      error: (err) => {
-        alert('COD failed');
-        localStorage.removeItem('lastOrder');
-        console.error(err);
-      }
-    });
-  }
-}
 }

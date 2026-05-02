@@ -32,7 +32,7 @@
             <tbody>
                 <tr *ngFor="let item of order.items">
                     <td>
-                        <img [src]="getProductImage(item.productId)" style="width:80px;height:80px;object-fit:cover;" />
+                        <img [src]="item.imageUrl" style="width:80px;height:80px;object-fit:cover;" />
                     </td>
                     <td>{{ item.productName }}</td>
                     <td>{{ item.brand }}</td>
@@ -48,24 +48,42 @@
     <div class="row mt-3">
         <div class="col-md-4">
             <strong>Status:</strong>
-            <span class="badge bg-info text-dark">{{ order.status }}</span>
+            <span class="badge" [ngClass]="{
+        'bg-warning': order.status === 'IN_PROCESS',
+        'bg-primary': order.status === 'CONFIRMED',
+        'bg-info': order.status === 'DISPATCH',
+        'bg-success': order.status === 'DELIVERED',
+        'bg-danger': order.status === 'REJECT' || order.status === 'CANCELLED'
+      }">
+                {{ order.status }}
+            </span>
         </div>
 
         <div class="col-md-4">
             <strong>Final Amount:</strong>
-            ₹{{ order.payment?.netAmount || order.totalAmount }}
+            ₹{{ order.payment?.netAmount || order.totalAmount }} ({{order.payment?.paymentMethod}})
         </div>
 
         <div class="col-md-4">
             <strong>Payment:</strong>
 
-            <span [ngClass]="{
-      'badge bg-success': order.payment,
-      'badge bg-warning text-dark': !order.payment
-    }">
+            <span class="badge" [ngClass]="{
+                    'bg-success': order.payment?.status === 'SUCCESS',
+                    'bg-warning text-dark': order.payment?.status === 'PENDING',
+                    'bg-danger': order.payment?.status === 'FAILED',
+                    'bg-info': order.payment?.status === 'REFUNDED',
+                    'bg-secondary': order.payment?.status === 'CANCELLED'
+                }">
 
-                {{ order.payment ? 'PAID' : 'PENDING' }}
+                <i class="bi me-1" [ngClass]="{
+                    'bi-check-circle-fill': order.payment?.status === 'SUCCESS',
+                    'bi-hourglass-split': order.payment?.status === 'PENDING',
+                    'bi-x-circle-fill': order.payment?.status === 'FAILED',
+                    'bi-arrow-counterclockwise': order.payment?.status === 'REFUNDED',
+                    'bi-slash-circle-fill': order.payment?.status === 'CANCELLED'
+                }"></i>
 
+                {{ order.payment?.status || 'NO PAYMENT' }}
             </span>
         </div>
     </div>
@@ -80,13 +98,15 @@
     </div>
 
     <!-- 🔹 Update Status -->
-    <div class="row mt-3 align-items-center">
+    <div class="row mt-3 align-items-center" *ngIf="order.status !== 'CANCELLED'">
         <div class="col-md-4">
             <select class="form-control" [(ngModel)]="order.newStatus">
                 <option value="IN_PROCESS">In Process</option>
+                <option value="CONFIRMED">Confirmed</option>
                 <option value="DISPATCH">Dispatch</option>
                 <option value="DELIVERED">Delivered</option>
                 <option value="REJECT">Reject</option>
+
             </select>
         </div>
 

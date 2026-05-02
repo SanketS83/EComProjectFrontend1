@@ -4,6 +4,7 @@ import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { ProductService, Product } from '../../../services/product.service';
 import { CartService } from '../../../services/cart.service';
 import { AuthService } from '../../../services/auth.service';
+import Swal from 'sweetalert2';
 
 @Component({
   selector: 'app-product-detail',
@@ -42,16 +43,34 @@ selectImage(img: string) {
     return this.product?.images?.[0]?.imageUrl || 'assets/placeholder.png';
   }
 
-  addToCart() {
-    if (!this.authService.isLoggedIn()) {
-      alert('Please login or register first!');
-      this.router.navigate(['/login']);
-      return;
-    }
-    if (!this.product) return;
-    this.cartService.addToCart(this.product, 1).subscribe({
-      next: () => alert('Product added to cart!'),
-      error: err => console.error('Failed to add to cart', err),
-    });
+ addToCart() {
+  if (!this.authService.isLoggedIn()) {
+    Swal.fire({
+      icon: 'warning',
+      title: 'Login Required',
+      confirmButtonText: 'Login'
+    }).then(r => r.isConfirmed && this.router.navigate(['/login']));
+    return;
   }
+
+  if (!this.product) return;
+
+  this.cartService.addToCart(this.product, 1).subscribe({
+    next: () => {
+
+      //  animation
+      this.cartService.triggerBounce();
+
+      //  toast instead of popup
+      Swal.fire({
+        toast: true,
+        position: 'top-end',
+        icon: 'success',
+        title: 'Added to cart',
+        showConfirmButton: false,
+        timer: 1500
+      });
+    }
+  });
+}
 }

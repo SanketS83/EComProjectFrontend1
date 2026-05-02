@@ -14,37 +14,22 @@ import { ProductService } from '../../../services/product.service';
 export class OrdersComponent implements OnInit {
 
   orders: any[] = [];
-  productImageMap: { [key: number]: string } = {}; // 🔥 key = productId
 
   constructor(
     private orderService: OrderService,
-    private productService: ProductService
   ) {}
 
   ngOnInit(): void {
-    this.loadProducts();  // load images first
     this.loadOrders();
   }
 
-  // ✅ Load all products and map images
-  loadProducts() {
-    this.productService.getAll().subscribe({
-      next: (products) => {
-        products.forEach(p => {
-          if (p.images && p.images.length > 0) {
-            this.productImageMap[p.id!] = p.images[0].imageUrl;
-          }
-        });
-      },
-      error: err => console.error(err)
-    });
-  }
+  
 
   loadOrders() {
     this.orderService.getAll().subscribe({
       next: (res) => {
         this.orders = res;
-
+        console.log(res);
         this.orders.forEach(o => o.newStatus = o.status);
       },
       error: (err) => console.error(err)
@@ -54,15 +39,32 @@ export class OrdersComponent implements OnInit {
   updateStatus(order: any) {
     this.orderService.updateStatus(order.id, order.newStatus).subscribe({
       next: () => {
-        alert('✅ Order updated successfully');
+        alert(' Order updated successfully');
         this.loadOrders();
       },
       error: (err) => alert('❌ Error: ' + err.message)
     });
   }
 
-  // ✅ Get image using productId
-  getProductImage(productId: number): string {
-    return this.productImageMap[productId] || 'assets/placeholder.png';
+  getStatusClass(status: string): string {
+  switch (status) {
+    case 'IN_PROCESS': return 'bg-warning';
+    case 'DISPATCH': return 'bg-info';
+    case 'DELIVERED': return 'bg-success';
+    case 'REJECT':
+    case 'CANCELLED': return 'bg-danger';
+    default: return 'bg-secondary';
   }
+}
+
+getStatusLabel(status: string): string {
+  switch (status) {
+    case 'IN_PROCESS': return 'Processing';
+    case 'DISPATCH': return 'Dispatched';
+    case 'DELIVERED': return 'Delivered';
+    case 'REJECT': return 'Rejected';
+    case 'CANCELLED': return 'Cancelled';
+    default: return status;
+  }
+}
 }

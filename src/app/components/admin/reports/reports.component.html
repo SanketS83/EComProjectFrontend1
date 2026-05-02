@@ -16,7 +16,7 @@
   </div>
 
   <!-- Filters -->
- <div class="row mb-3">
+ <div class="row mb-3" *ngIf="type === 'orders'">
   <div class="col-md-3">
     <input type="date" [(ngModel)]="fromDate" class="form-control">
   </div>

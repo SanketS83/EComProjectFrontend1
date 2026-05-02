@@ -13,7 +13,7 @@ import { CommonModule } from '@angular/common';
 })
 export class PaymentSuccessComponent implements OnInit {
 
-    loading = true;
+  loading = true;
   order: any;
   
   constructor(
@@ -25,22 +25,39 @@ export class PaymentSuccessComponent implements OnInit {
     ngOnInit(): void {
     const sessionId = this.route.snapshot.queryParamMap.get('session_id');
 
-    if (!sessionId) {
-      alert('Invalid payment session');
-      this.router.navigate(['/cart']);
-      return;
-    }
-
+     if (sessionId) {
     this.paymentService.confirmPayment(sessionId).subscribe({
       next: (res) => {
         this.order = res;
         this.loading = false;
       },
       error: () => {
-        alert(' Payment Failed');
+        alert('Payment Failed');
         this.router.navigate(['/cart']);
       }
     });
+  }
+
+  //  COD flow (from localStorage)
+  else {
+    const data = localStorage.getItem('paymentData');
+
+    if (!data) {
+      alert('No payment data found');
+      this.router.navigate(['/cart']);
+      return;
+    }
+
+    const paymentRes = JSON.parse(data);
+
+    // 🔥 IMPORTANT: extract order from response
+    this.order = paymentRes.order;
+
+    this.loading = false;
+
+    // optional: clear after use
+    localStorage.removeItem('paymentData');
+  }
   }
 
   getTotal(): number {

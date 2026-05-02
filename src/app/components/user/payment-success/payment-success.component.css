@@ -3,18 +3,31 @@
 }
 
 @media print {
+
+  /* Hide everything */
   body * {
     visibility: hidden;
   }
 
+  body .container a{
+    visibility: hidden;
+  }
+
+  /* Show only invoice */
   #invoice, #invoice * {
     visibility: visible;
   }
 
+  /* Position invoice properly */
   #invoice {
     position: absolute;
     left: 0;
     top: 0;
     width: 100%;
+  }
+
+  /* Hide buttons explicitly */
+  button {
+    display: none !important;
   }
 }

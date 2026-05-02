@@ -33,7 +33,7 @@
           <!-- 🔵 SHOW ONLY IF LOGGED IN -->
           <li class="nav-item" *ngIf="auth.isLoggedIn()">
             <a class="nav-link" routerLink="/cart" routerLinkActive="active text-primary">
-              <i class="bi bi-cart3 me-1"></i> Cart
+              <i id="cartIcon" class="bi bi-cart3 me-1"></i> Cart
             </a>
           </li>
 

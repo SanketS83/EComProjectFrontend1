@@ -35,17 +35,21 @@
         <div class="col-md-3">
             <strong>Payment:</strong>
 
-            <span class="badge" [ngClass]="{
-            'bg-success': order.payment?.status === 'SUCCESS',
-            'bg-warning text-dark': order.payment?.status === 'PENDING',
-            'bg-danger': order.payment?.status === 'FAILED'
-          }">
+           <span class="badge" [ngClass]="{
+    'bg-success': order.payment?.status === 'SUCCESS',
+    'bg-warning text-dark': order.payment?.status === 'PENDING',
+    'bg-danger': order.payment?.status === 'FAILED',
+    'bg-info': order.payment?.status === 'REFUNDED',
+    'bg-secondary': order.payment?.status === 'CANCELLED'
+}">
 
-                <i class="bi me-1" [ngClass]="{
-             'bi-check-circle': order.payment?.status === 'SUCCESS',
-             'bi-hourglass': order.payment?.status === 'PENDING',
-             'bi-x-circle': order.payment?.status === 'FAILED'
-           }"></i>
+               <i class="bi me-1" [ngClass]="{
+    'bi-check-circle-fill': order.payment?.status === 'SUCCESS',
+    'bi-hourglass-split': order.payment?.status === 'PENDING',
+    'bi-x-circle-fill': order.payment?.status === 'FAILED',
+    'bi-arrow-counterclockwise': order.payment?.status === 'REFUNDED',
+    'bi-slash-circle-fill': order.payment?.status === 'CANCELLED'
+}"></i>
 
                 {{ order.payment?.status || 'NO PAYMENT' }}
             </span>
@@ -86,7 +90,7 @@
             <tbody>
                 <tr *ngFor="let item of order.items">
                     <td>
-                        <img [src]="getProductImage(item.productId)" style="width:70px;height:70px;object-fit:cover;">
+                        <img [src]="item.imageUrl" style="width:70px;height:70px;object-fit:cover;">
                     </td>
                     <td>{{ item.productName }}</td>
                     <td>{{ item.brand }}</td>
@@ -156,7 +160,7 @@
         <!-- Final -->
         <div class="fw-bold text-success">
             Final Amount:
-            {{ (order.payment?.netAmount || order.totalAmount) | currency:'INR' }}
+            {{ (order.payment?.netAmount || order.totalAmount) | currency:'INR' }} ({{order.payment?.paymentMethod}})
         </div>
 
     </div>
@@ -178,7 +182,8 @@
             Cancel Order
 
         </button>
-        <button class="btn btn-success ms-2" *ngIf="order.payment?.status !== 'SUCCESS'" (click)="payNow(order.id)">
+        
+        <button class="btn btn-success ms-2" *ngIf="order.payment?.status !== 'SUCCESS' && order.payment?.status !== 'REFUNDED' && order.payment?.paymentMethod ==='Card'" (click)="payNow(order.id)">
             💳 Pay Now
         </button>
 

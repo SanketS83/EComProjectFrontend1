@@ -3,6 +3,7 @@ import { Component, OnInit } from '@angular/core';
 import { OrderService } from '../../../services/order.service';
 import { AuthService } from '../../../services/auth.service';
 import { ProductService } from '../../../services/product.service';
+import Swal from 'sweetalert2';
 
 @Component({
   selector: 'app-my-order',
@@ -13,32 +14,17 @@ import { ProductService } from '../../../services/product.service';
 })
 export class MyOrderComponent implements OnInit {
   orders: any[] = [];
-  productImageMap: { [key: number]: string } = {}; // ✅ SAME AS ADMIN
 
   constructor(
     private orderService: OrderService,
     private auth: AuthService,
-    private productService: ProductService
   ) { }
 
   ngOnInit(): void {
-    this.loadProducts();   //  first load images
     this.loadOrders();
   }
 
-  //  Load all products and map images
-  loadProducts() {
-    this.productService.getAll().subscribe({
-      next: (products) => {
-        products.forEach(p => {
-          if (p.images && p.images.length > 0) {
-            this.productImageMap[p.id!] = p.images[0].imageUrl;
-          }
-        });
-      },
-      error: err => console.error(err)
-    });
-  }
+  
 
   loadOrders() {
     const customer = this.auth.getLoggedInCustomer();
@@ -54,30 +40,77 @@ export class MyOrderComponent implements OnInit {
   }
 
   payNow(orderId: number) {
+
+  Swal.fire({
+    title: 'Redirecting...',
+    text: 'Taking you to payment gateway',
+    allowOutsideClick: false,
+    didOpen: () => Swal.showLoading()
+  });
+
   this.orderService.retryPayment(orderId).subscribe({
     next: (res: any) => {
-      window.location.href = res.url; // redirect to Stripe
+
+      Swal.close();
+      window.location.href = res.url;
+
     },
-    error: () => alert('Payment initiation failed')
+    error: () => {
+
+      Swal.fire({
+        icon: 'error',
+        title: 'Payment Failed',
+        text: 'Unable to initiate payment'
+      });
+
+    }
   });
 }
 
-  //  Use mapped image instead of API URL
-  getProductImage(productId: number): string {
-    return this.productImageMap[productId] || 'assets/placeholder.png';
-  }
   
   cancelOrder(orderId: number) {
-    if (!confirm('Are you sure you want to cancel this order?')) return;
+
+  Swal.fire({
+    title: 'Cancel Order?',
+    text: 'Are you sure you want to cancel this order?',
+    icon: 'warning',
+    showCancelButton: true,
+    confirmButtonColor: '#d33',
+    cancelButtonColor: '#3085d6',
+    confirmButtonText: 'Yes, cancel it',
+    cancelButtonText: 'No'
+  }).then((result) => {
+
+    if (!result.isConfirmed) return;
 
     this.orderService.cancelOrder(orderId).subscribe({
       next: () => {
-        alert('❌ Order Cancelled');
+
+        Swal.fire({
+          icon: 'success',
+          title: 'Cancelled!',
+          text: 'Your order has been cancelled.',
+          timer: 2000,
+          showConfirmButton: false
+        });
+
         this.loadOrders();
       },
-      error: err => alert(err.error?.message || 'Error cancelling order')
+
+      error: err => {
+
+        Swal.fire({
+          icon: 'error',
+          title: 'Failed!',
+          text: err.error?.message || 'Error cancelling order'
+        });
+        console.error(err);
+
+      }
     });
-  }
+
+  });
+}
 
   getStatusWidth(status: string): string {
     switch (status) {
@@ -94,17 +127,21 @@ export class MyOrderComponent implements OnInit {
       case 'DISPATCH': return 'bg-info';
       case 'DELIVERED': return 'bg-success';
       case 'REJECT': return 'bg-danger';
+      case 'CANCELLED': return 'bg-danger';
+      case 'REFUNDED': return 'bg-info';
       default: return 'bg-secondary';
     }
   }
 
-  getStatusLabel(status: string): string {
-    switch (status) {
-      case 'IN_PROCESS': return 'Processing';
-      case 'DISPATCH': return 'Dispatched';
-      case 'DELIVERED': return 'Delivered';
-      case 'REJECT': return 'Rejected';
-      default: return status;
-    }
+ getStatusLabel(status: string): string {
+  switch (status) {
+    case 'IN_PROCESS': return 'Processing';
+    case 'DISPATCH': return 'Dispatched';
+    case 'DELIVERED': return 'Delivered';
+    case 'CANCELLED': return 'Cancelled';
+    case 'REJECT': return 'Rejected';
+    case 'REFUNDED': return 'Refunded';
+    default: return status;
   }
+}
 }

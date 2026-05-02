@@ -3,6 +3,7 @@ import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { EnquiryService } from '../../../services/enquiry.service';
 import { CommonModule } from '@angular/common';
 import { ReactiveFormsModule } from '@angular/forms';
+import Swal from 'sweetalert2';
 
 @Component({
   selector: 'app-enquiry',
@@ -16,7 +17,7 @@ export class EnquiryComponent {
   submitting = false;
   submitted = false;
 
-  constructor(private fb: FormBuilder, private enquiryService: EnquiryService) {}
+  constructor(private fb: FormBuilder, private enquiryService: EnquiryService) { }
 
   ngOnInit() {
     this.enquiryForm = this.fb.group({
@@ -29,15 +30,48 @@ export class EnquiryComponent {
   }
 
   submitEnquiry() {
-    if (this.enquiryForm.invalid) return;
+    if (this.enquiryForm.invalid) {
+      Swal.fire({
+        icon: 'warning',
+        title: 'Invalid Form',
+        text: 'Please fill all required fields correctly'
+      });
+      return;
+    }
+    
     this.submitting = true;
+
+    Swal.fire({
+      title: 'Submitting...',
+      text: 'Please wait',
+      allowOutsideClick: false,
+      didOpen: () => {
+        Swal.showLoading();
+      }
+    });
+
     this.enquiryService.submit(this.enquiryForm.value).subscribe({
       next: () => {
         this.submitting = false;
-        this.submitted = true;
+
+        Swal.fire({
+          icon: 'success',
+          title: 'Enquiry Sent!',
+          text: 'We will get back to you soon ',
+          confirmButtonColor: '#3085d6'
+        });
+
         this.enquiryForm.reset();
       },
-      error: () => (this.submitting = false)
+      error: () => {
+        this.submitting = false;
+
+        Swal.fire({
+          icon: 'error',
+          title: 'Oops...',
+          text: 'Something went wrong. Please try again later!'
+        });
+      }
     });
   }
 }

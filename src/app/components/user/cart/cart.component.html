@@ -26,9 +26,12 @@
                   type="number"
                   class="form-control text-center"
                   [(ngModel)]="item.quantity"
+                  [max]="item.product.stock | number"
+  min="1"
                   (change)="updateQuantity(item, 0)"
                 />
-                <button class="btn btn-outline-secondary" (click)="updateQuantity(item, 1)">+</button>
+                <button class="btn btn-outline-secondary" (click)="updateQuantity(item, 1)"
+                [disabled]="item.quantity >= (item.product.stock || 0)">+</button>
               </div>
             </div>
           </div>

@@ -6,6 +6,7 @@ import { Router, RouterModule } from '@angular/router';
 import { AuthService } from '../../../services/auth.service';
 import { HttpClient } from '@angular/common/http';
 import { OrderService } from '../../../services/order.service';
+import Swal from 'sweetalert2';
 
 @Component({
   selector: 'app-cart',
@@ -21,20 +22,26 @@ export class CartComponent implements OnInit {
   errorMessage = '';
 
   // 🏠 Shipping info form
-  shipping = {
-    name: '',
-    address: '',
-    city: '',
-    pinCode: '',
-    contact: ''
-  };
+  shipping: {
+    name: string;
+    address: string;
+    city: string;
+    pinCode: string;
+    contact: string;
+  } = {
+      name: '',
+      address: '',
+      city: '',
+      pinCode: '',
+      contact: ''
+    };
 
   constructor(
-  private cartService: CartService,
-  private authService: AuthService,
-  private orderService: OrderService,
-  private router: Router
-) {}
+    private cartService: CartService,
+    private authService: AuthService,
+    private orderService: OrderService,
+    private router: Router
+  ) { }
 
   ngOnInit(): void {
     if (!this.authService.isLoggedIn()) {
@@ -72,7 +79,13 @@ export class CartComponent implements OnInit {
         item.quantity = updated.quantity;
         this.total = this.cartService.getTotal(this.cartItems);
       },
-      error: () => alert('Failed to update quantity.'),
+      error: () => {
+        Swal.fire({
+          icon: 'error',
+          title: 'Oops',
+          text: 'Failed to update quantity'
+        });
+      }
     });
   }
 
@@ -102,45 +115,69 @@ export class CartComponent implements OnInit {
     return img || 'assets/placeholder.png';
   }
 
- placeOrder(): void {
-  const customer = this.authService.getLoggedInCustomer();
-
-  if (!customer?.id) {
-    alert('Please login first!');
-    this.router.navigate(['/login']);
-    return;
-  }
-
-  // Validate shipping
-  if (!this.shipping.name || !this.shipping.address || !this.shipping.city || !this.shipping.pinCode || !this.shipping.contact) {
-    alert('Please fill all shipping details!');
-    return;
-  }
-
-  this.orderService.placeOrder(
-    this.cartItems,
-    this.shipping,
-    5,   // discountPercent
-    18   // gstPercent
-  ).subscribe({
-    next: (res: any) => {
-      localStorage.setItem('lastOrder', JSON.stringify(res.order));
-
-      //  clear cart after order
-      this.cartService.clearCart().subscribe({
-        next: () => {
-          this.cartItems = [];
-          this.loadCart();
-          this.total = 0;
-        }
-      });
-
-      this.router.navigate(['/payment']);
-    },
-    error: err => {
-      console.error('Order creation failed:', err);
-      alert('Failed to place order.');
+  placeOrder(): void {
+    const customer = this.authService.getLoggedInCustomer();
+    type ShippingKey = keyof typeof this.shipping;
+    if (!customer?.id) {
+      Swal.fire({
+        icon: 'warning',
+        title: 'Login Required',
+        confirmButtonText: 'Login'
+      }).then(r => r.isConfirmed && this.router.navigate(['/login']));
+      return;
     }
-  });
-}
+
+    const form = document.querySelectorAll('input');
+
+    form.forEach((input: HTMLInputElement) => {
+      const name = input.getAttribute('name') as ShippingKey | null;
+
+      if (name && name in this.shipping) {
+        this.shipping[name] = input.value;
+      }
+    });
+
+    // Validate shipping
+    if (!this.shipping.name || !this.shipping.address || !this.shipping.city || !this.shipping.pinCode || !this.shipping.contact) {
+      Swal.fire({
+        icon: 'warning',
+        title: 'Incomplete Form',
+        text: 'Please fill all required fields',
+        timer: 2000,
+        showConfirmButton: false
+      });
+      return;
+    }
+
+    this.orderService.placeOrder(
+      this.cartItems,
+      this.shipping,
+      5,   // discountPercent
+      18   // gstPercent
+    ).subscribe({
+      next: (res: any) => {
+        localStorage.setItem('lastOrder', JSON.stringify(res.order));
+
+        //  clear cart after order
+        this.cartService.clearCart().subscribe({
+          next: () => {
+            this.cartItems = [];
+            this.loadCart();
+            this.total = 0;
+          }
+        });
+
+        this.router.navigate(['/payment']);
+      },
+      error: err => {
+        Swal.fire({
+          icon: 'error',
+          title: 'Oops',
+          text: 'Failed to place order'
+        });
+        console.error(err);
+        //alert('Failed to place order.');
+      }
+    });
+  }
 }

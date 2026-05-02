@@ -4,6 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { ProductService, Product, ProductDTO, ProductSpecification } from '../../../services/product.service';
 import { CategoryService } from '../../../services/category.service';
 import { CompanyService } from '../../../services/company.service';
+import Swal from 'sweetalert2';
 
 @Component({
   selector: 'app-products',
@@ -27,7 +28,7 @@ export class ProductsComponent implements OnInit {
     private productService: ProductService,
     private categoryService: CategoryService,
     private companyService: CompanyService
-  ) {}
+  ) { }
 
   ngOnInit(): void {
     this.loadProducts();
@@ -74,24 +75,38 @@ export class ProductsComponent implements OnInit {
   //   reader.readAsDataURL(file);
   // }
 
-  onImageSelected(event: any) {
+ onImageSelected(event: any) {
   const files = event.target.files;
 
-  this.newProduct.imageBase64List = [];
+  this.newProduct.imageBase64 = [];
   this.imagePreview = null;
 
   if (!files.length) return;
 
+  const MAX_SIZE = 150 * 1024; //  100 KB (change if needed)
+
   Array.from(files).forEach((file: any) => {
+
+    //  Size validation
+    if (file.size > MAX_SIZE) {
+      Swal.fire({
+        icon: 'error',
+        title: 'Image Too Large',
+        text: `File "${file.name}" exceeds 150KB limit`,
+      });
+      return;
+    }
+
+    //  Read file
     const reader = new FileReader();
     reader.onload = () => {
       this.newProduct.imageBase64.push(reader.result as string);
 
-      // preview first image
       if (!this.imagePreview) {
         this.imagePreview = reader.result as string;
       }
     };
+
     reader.readAsDataURL(file);
   });
 }
@@ -105,13 +120,42 @@ export class ProductsComponent implements OnInit {
   }
 
   addProduct() {
+
+    if (!this.newProduct.name || !this.newProduct.price) {
+      Swal.fire({
+        icon: 'warning',
+        title: 'Incomplete Form',
+        text: 'Please fill all required fields'
+      });
+      return;
+    }
+    Swal.fire({
+      title: 'Adding Product...',
+      text: 'Please wait',
+      allowOutsideClick: false,
+      didOpen: () => Swal.showLoading()
+    });
+
     this.productService.add(this.newProduct).subscribe({
       next: () => {
-        alert('✅ Product added successfully');
+        Swal.fire({
+          icon: 'success',
+          title: 'Product Added!',
+          text: 'Your product has been added successfully',
+          timer: 2000,
+          showConfirmButton: false
+        });
+
         this.resetForm();
         this.loadProducts();
       },
-      error: err => alert('❌ Error: ' + (err.error?.error || err.message || JSON.stringify(err)))
+      error: err => {
+        Swal.fire({
+          icon: 'error',
+          title: 'Error',
+          text: err.error?.error || 'Something went wrong!'
+        });
+      }
     });
   }
 
@@ -126,7 +170,7 @@ export class ProductsComponent implements OnInit {
       available: p.available,
       categoryId: p.category?.id || 0,
       companyId: p.company?.id || 0,
-      imageBase64: p.images?.[0]?.imageUrl || '',
+      imageBase64: p.images?.map(img => img.imageUrl) || [],
       specifications: p.specifications || [],
       id: p.id
     };
@@ -136,20 +180,62 @@ export class ProductsComponent implements OnInit {
   updateProduct() {
     if (!this.newProduct.id) return;
 
+    Swal.fire({
+      title: 'Updating Product...',
+      allowOutsideClick: false,
+      didOpen: () => Swal.showLoading()
+    });
+
     this.productService.update(this.newProduct.id, this.newProduct).subscribe({
       next: () => {
-        alert('✅ Product updated successfully');
+        Swal.fire({
+          icon: 'success',
+          title: 'Updated!',
+          text: 'Product updated successfully',
+          timer: 2000,
+          showConfirmButton: false
+        });
+
         this.resetForm();
         this.loadProducts();
       },
-      error: err => alert('❌ Error: ' + (err.error?.error || err.message || JSON.stringify(err)))
+      error: err => {
+        Swal.fire({
+          icon: 'error',
+          title: 'Update Failed',
+          text: err.error?.error || 'Something went wrong'
+        });
+        console.error(err);
+      }
     });
   }
 
   deleteProduct(id: number) {
-    if (!confirm('Are you sure you want to delete this product?')) return;
+    Swal.fire({
+      title: 'Are you sure?',
+      text: 'This product will be permanently deleted!',
+      icon: 'warning',
+      showCancelButton: true,
+      confirmButtonColor: '#d33',
+      cancelButtonColor: '#3085d6',
+      confirmButtonText: 'Yes, delete it!'
+    }).then((result) => {
+      if (result.isConfirmed) {
 
-    this.productService.delete(id).subscribe(() => this.loadProducts());
+        this.productService.delete(id).subscribe(() => {
+          Swal.fire({
+            icon: 'success',
+            title: 'Deleted!',
+            text: 'Product has been deleted.',
+            timer: 2000,
+            showConfirmButton: false
+          });
+
+          this.loadProducts();
+        });
+
+      }
+    });
   }
 
   resetForm() {
