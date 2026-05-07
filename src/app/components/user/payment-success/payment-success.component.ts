@@ -50,13 +50,13 @@ export class PaymentSuccessComponent implements OnInit {
 
     const paymentRes = JSON.parse(data);
 
-    // 🔥 IMPORTANT: extract order from response
+    //  IMPORTANT: extract order from response
     this.order = paymentRes.order;
 
     this.loading = false;
 
     // optional: clear after use
-    localStorage.removeItem('paymentData');
+   // localStorage.removeItem('paymentData');
   }
   }
 

@@ -49,6 +49,7 @@ export const routes: Routes = [
     canActivate: [AdminAuthGuard],
     children: [
       { path: 'dashboard', loadComponent: () => import('./components/admin/dashboard/dashboard.component').then(m => m.DashboardComponent) },
+      { path: 'dashboard1', loadComponent: () => import('./components/admin/chart-dashboard/chart-dashboard.component').then(m => m.ChartDashboardComponent) },
       { path: 'products', loadComponent: () => import('./components/admin/products/products.component').then(m => m.ProductsComponent) },
       { path: 'categories', loadComponent: () => import('./components/admin/categories/categories.component').then(m => m.CategoriesComponent) },
       { path: 'companies', loadComponent: () => import('./components/admin/companies/companies.component').then(m => m.CompaniesComponent) },

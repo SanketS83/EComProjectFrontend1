@@ -13,6 +13,7 @@ import Swal from 'sweetalert2';
   styleUrl: './my-order.component.css'
 })
 export class MyOrderComponent implements OnInit {
+  isLoading=false;
   orders: any[] = [];
 
   constructor(
@@ -27,12 +28,17 @@ export class MyOrderComponent implements OnInit {
   
 
   loadOrders() {
+    this.isLoading=true
     const customer = this.auth.getLoggedInCustomer();
 
     if (customer?.id) {
       this.orderService.getMyOrders(customer.id).subscribe({
-        next: (res) => {this.orders = res;
-          console.log(res);
+        next: (res) => {
+          setTimeout(() => {
+            this.orders = res;
+            this.isLoading=false;
+            console.log(res);
+          }, 800);
         },
         error: (err) => console.error(err)
       });

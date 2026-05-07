@@ -1,9 +1,12 @@
 <h2 class="mb-3">My Orders</h2>
 
-<div *ngIf="orders.length === 0" class="alert alert-info">
+<div *ngIf="isLoading" class="text-center my-4">
+  <div class="spinner"></div>
+  <p>Loading orders...</p>
+</div>
+<div *ngIf="orders.length === 0 && !isLoading" class="alert alert-info">
     No orders found.
 </div>
-
 <div *ngFor="let order of orders" class="card mb-4 shadow-sm p-3">
 
     <!-- 🔹 Order Header -->

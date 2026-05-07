@@ -33,42 +33,75 @@
 </div>
 
 <hr>
-<h4><i class="fa fa-truck"></i> Order Status</h4>
+<div class="row mt-3">
 
-<ul>
-  <li><i class="fa fa-check-circle text-success"></i> Confirmed: {{ data.confirmed }}</li>
-  <li><i class="fa fa-cogs text-primary"></i> In Process: {{ data.inProcess }}</li>
-  <li><i class="fa fa-truck text-info"></i> Dispatch: {{ data.dispatch }}</li>
-  <li><i class="fa fa-home text-success"></i> Delivered: {{ data.delivered }}</li>
-  <li><i class="fa fa-times-circle text-danger"></i> Rejected: {{ data.rejected }}</li>  
-</ul>
+  <!-- Order Status -->
+  <div class="col-md-6">
+    <div class="card p-3 shadow-sm">
+      <h6>Order Status</h6>
 
+      <div class="row text-center mt-2">
+        <div class="col-4">
+          <i class="fa fa-check-circle text-success"></i>
+          <div>{{ data.confirmed }}</div>
+          <small>Confirmed</small>
+        </div>
 
-<hr>
+        <div class="col-4">
+          <i class="fa fa-cogs text-primary"></i>
+          <div>{{ data.inProcess }}</div>
+          <small>Process</small>
+        </div>
 
-<h4><i class="fa fa-credit-card"></i> Payment</h4>
+        <div class="col-4">
+          <i class="fa fa-truck text-info"></i>
+          <div>{{ data.dispatch }}</div>
+          <small>Dispatch</small>
+        </div>
 
-<ul>
-  <li><i class="fa fa-check text-success"></i> Paid: {{ data.paid }}</li>
-  <li><i class="fa fa-hourglass-half text-warning"></i> Pending: {{ data.pendingPayments }}</li>
-</ul>
+        <!-- next row -->
+        <div class="col-4 mt-3">
+          <i class="fa fa-home text-success"></i>
+          <div>{{ data.delivered }}</div>
+          <small>Delivered</small>
+        </div>
 
-<hr>
+        <div class="col-4 mt-3">
+          <i class="fa fa-times-circle text-danger"></i>
+          <div>{{ data.rejected }}</div>
+          <small>Rejected</small>
+        </div>
 
-<!-- <h4>🕒 Recent Orders</h4>
+        <div class="col-4 mt-3">
+          <i class="fa fa-ban text-danger"></i>
+          <div>{{ data.cancelled }}</div>
+          <small>Cancelled</small>
+        </div>
+      </div>
+    </div>
+  </div>
 
-<table class="table table-bordered">
-  <tr>
-    <th>ID</th>
-    <th>Customer</th>
-    <th>Amount</th>
-    <th>Status</th>
-  </tr>
+  <!-- Payment -->
+  <div class="col-md-6">
+    <div class="card shadow-sm p-3 h-100">
+      <h6 class="mb-3"><i class="fa fa-credit-card"></i> Payment</h6>
 
-  <tr *ngFor="let o of data.recentOrders">
-    <td>{{ o.id }}</td>
-    <td>{{ o.customerName  }}</td>
-    <td>₹{{ o.totalAmount }}</td>
-    <td>{{ o.status }}</td>
-  </tr>
-</table> -->
+      <div class="d-flex justify-content-between">
+        <span><i class="fa fa-check text-success"></i> Paid</span>
+        <b>{{ data.paid }}</b>
+      </div>
+
+      <div class="d-flex justify-content-between">
+        <span><i class="fa fa-hourglass-half text-warning"></i> Pending</span>
+        <b>{{ data.pendingPayments }}</b>
+      </div>
+
+      <div class="d-flex justify-content-between">
+        <span><i class="fa fa-undo text-info"></i> Refunded</span>
+        <b>{{ data.refundedPayments }}</b>
+      </div>
+
+    </div>
+  </div>
+
+</div>

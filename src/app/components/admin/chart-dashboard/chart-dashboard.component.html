@@ -1,0 +1,103 @@
+<div *ngIf="loading" class="text-center p-5">
+    <div class="spinner-border text-primary"></div>
+</div>
+
+<div *ngIf="!loading" class="container-fluid">
+
+    <!-- 🔥 TOP -->
+    <div class="row g-2 mb-2">
+
+        <div class="col">
+            <div class="card bg-primary text-white p-2">
+                <small>Orders</small>
+                <h5>{{ data.totalOrders }}</h5>
+            </div>
+        </div>
+
+        <div class="col">
+            <div class="card bg-success text-white p-2">
+                <small>Revenue</small>
+                <h5>₹{{ data.totalRevenue }}</h5>
+            </div>
+        </div>
+
+        <div class="col">
+            <div class="card bg-warning p-2">
+                <small>Pending</small>
+                <h5>{{ data.pendingOrders }}</h5>
+            </div>
+        </div>
+
+        <div class="col">
+            <div class="card bg-dark text-white p-2">
+                <small>Customers</small>
+                <h5>{{ data.totalCustomers }}</h5>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- 📊 ANALYTICS -->
+    <div class="row g-2 mb-2 text-center">
+
+        <div class="col card p-2">
+            <small>Avg</small>
+            <h6>₹{{ getAvgOrderValue() }}</h6>
+        </div>
+
+        <div class="col card p-2">
+            <small>Delivery</small>
+            <h6>{{ getDeliveryRate() }}%</h6>
+        </div>
+
+        <div class="col card p-2">
+            <small>Cancel</small>
+            <h6>{{ getCancelRate() }}%</h6>
+        </div>
+
+        <div class="col card p-2">
+            <small>Payment</small>
+            <h6>{{ getPaymentSuccessRate() }}%</h6>
+        </div>
+
+    </div>
+
+    <!-- 📊 CHARTS -->
+    <div class="row g-2 mt-2">
+
+  <div class="col-lg-6 col-md-12">
+    <div class="card h-100">
+      <div class="card-body d-flex flex-column">
+        <h6 class="text-center">Revenue</h6>
+        <div class="flex-grow-1">
+          <canvas id="revenueChart"></canvas>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-3 col-md-6">
+    <div class="card h-100">
+      <div class="card-body d-flex flex-column">
+        <h6 class="text-center">Orders</h6>
+        <div class="flex-grow-1">
+          <canvas id="statusChart"></canvas>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-3 col-md-6">
+    <div class="card h-100">
+      <div class="card-body d-flex flex-column">
+        <h6 class="text-center">Payments</h6>
+        <div class="flex-grow-1">
+          <canvas id="paymentChart"></canvas>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+</div>

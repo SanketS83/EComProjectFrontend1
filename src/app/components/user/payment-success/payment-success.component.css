@@ -4,30 +4,25 @@
 
 @media print {
 
-  /* Hide everything */
+  html, body {
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
   body * {
-    visibility: hidden;
+    visibility: hidden !important;
   }
 
-  body .container a{
-    visibility: hidden;
-  }
-
-  /* Show only invoice */
   #invoice, #invoice * {
-    visibility: visible;
+    visibility: visible !important;
   }
 
-  /* Position invoice properly */
   #invoice {
-    position: absolute;
-    left: 0;
+    position: fixed;
     top: 0;
+    left: 0;
     width: 100%;
-  }
-
-  /* Hide buttons explicitly */
-  button {
-    display: none !important;
+    background: white;
+    z-index: 9999;
   }
 }

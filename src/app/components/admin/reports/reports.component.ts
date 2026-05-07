@@ -58,7 +58,8 @@ export class ReportsComponent implements OnInit {
     this.http.get<any[]>(url).subscribe({
       next: res => {
 
-        this.data = res.map(item => {
+       setTimeout(() => {
+         this.data = res.map(item => {
           delete item.images;
           delete item.imageUrl;
           delete item.logoUrl;
@@ -77,11 +78,12 @@ export class ReportsComponent implements OnInit {
           Swal.fire({
             icon: 'info',
             title: 'No Data Found',
-            text: 'Try different filters or report type',
+            text: 'Try different filters or report',
             timer: 2000,
             showConfirmButton: false
           });
         }
+       }, 800);
       },
 
       error: () => {
@@ -110,13 +112,10 @@ export class ReportsComponent implements OnInit {
     //  Handle nested object
     if (typeof value === 'object') {
 
-
-
       //  Case 2: Payment
       if (value.paymentMethod) {
         return `${value.paymentMethod} (Rs.${value.netAmount})`;
       }
-
 
       //  Case 3: Shipping
       //if (value.address) return value.address;
@@ -133,10 +132,8 @@ export class ReportsComponent implements OnInit {
       if (Array.isArray(value)) {
         return value.length + ' items';
       }
-
       return JSON.stringify(value); // fallback
     }
-
     return value;
   }
 

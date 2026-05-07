@@ -68,7 +68,7 @@ selectImage(img: string) {
         icon: 'success',
         title: 'Added to cart',
         showConfirmButton: false,
-        timer: 1500
+        timer: 2000
       });
     }
   });

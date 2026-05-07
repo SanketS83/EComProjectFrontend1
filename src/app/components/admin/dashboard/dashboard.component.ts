@@ -12,13 +12,27 @@ import { CommonModule } from '@angular/common';
 export class DashboardComponent implements OnInit {
 
   data: any = {};
+  loading = true;
 
   constructor(private orderService: OrderService) {}
 
   ngOnInit(): void {
     this.orderService.getDashboard().subscribe({
-      next: res => this.data = res,
-      error: err => console.error(err)
+       next: res => {
+       setTimeout(() => {
+         this.data = res;
+        this.loading = false;
+       }, 500);
+      },
+      error: err => {
+        console.error(err);
+        this.loading = false;
+      }
     });
+  }
+
+  getPercent(value: number): number {
+    if (!this.data.totalOrders) return 0;
+    return (value / this.data.totalOrders) * 100;
   }
 }
